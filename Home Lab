@@ -1,0 +1,36 @@
+Enterprise Infrastructure Home Lab
+Status: Implementation package prepared; live validation pending. No Windows Server or client execution has been performed for this report.
+Architecture
+```mermaid
+graph TD
+  SW[Isolated virtual switch: 192.168.50.0/24] --- DC[DC01: 192.168.50.10 - AD DS and DNS]
+  SW --- W[WIN11-01: 192.168.50.20]
+  SW --- W2[WIN11-02: 192.168.50.21 - optional]
+  SW --- L[LINUX-01: 192.168.50.30]
+```
+Domain: corp.example.test; NetBIOS: CORP. Use Windows Server evaluation and Windows 11 Pro/Enterprise evaluation or licensed media, and Ubuntu. Use an isolated switch with no production access. No default gateway is needed for internal tests. Use temporary controlled internet access for updates before isolating the VMs.
+Implementation
+1. Create server and client VMs using Hyper-V or another hypervisor. Suggested RAM: server 4 GB, each client 4 GB, Linux 2 GB. Start with one client if resources are limited. Take pre-install checkpoints; use disposable lab VMs only.
+2. Rename the server DC01, reboot, and assign 192.168.50.10/24 with DNS 192.168.50.10. In elevated PowerShell run Install-WindowsFeature AD-Domain-Services -IncludeManagementTools.
+3. Run Install-ADDSForest -DomainName corp.example.test -DomainNetbiosName CORP -InstallDns. Enter a unique DSRM password when prompted; reboot. Sign in as the domain administrator.
+4. Run [Initialize-Lab.ps1](scripts/Initialize-Lab.ps1) on DC01 in elevated PowerShell. It creates an OU, test group, user and a linked GPO that hides the Control Panel for lab users. Provide a unique password when prompted.
+5. On WIN11-01, configure 192.168.50.20/24 and DNS 192.168.50.10. In elevated PowerShell run Add-Computer -DomainName corp.example.test -Credential (Get-Credential CORP\Administrator) -Restart. Sign in as CORP\lab.user and run gpupdate /force, then sign out and back in.
+6. On Ubuntu, assign 192.168.50.30/24 and DNS 192.168.50.10 using the network settings appropriate to your installation. Create a non-root test user (sudo adduser labuser), check id labuser, systemctl status ssh (install openssh-server from trusted repositories before isolation if needed), and test getent hosts dc01.corp.example.test. SSH from the client using ssh labuser@192.168.50.30; confirm the host key independently.
+Verification and results
+Run [Test-Lab.ps1](scripts/Test-Lab.ps1) on the domain-joined Windows client while signed in as the lab user. It records actual observed values in a CSV. See [test matrix](evidence/test-matrix.md). The following are expected outcomes, not measured results.
+Test	Expected outcome	Observed status
+DNS A record	DC01 resolves to 192.168.50.10	Pending
+LDAP connectivity	TCP 389 reachable	Pending
+Domain join	corp.example.test	Pending
+Domain authentication	CORP\lab.user	Pending
+Group Policy	NoControlPanel registry value = 1	Pending
+Linux SSH	Test account authenticates	Pending
+
+
+Troubleshooting and recovery
+- Domain join fails: check client DNS points only to DC01, SRV records resolve, VM switch matches and clocks agree.
+- GPO missing: verify user OU, GPO link and permissions; inspect gpresult /r and GroupPolicy operational logs. Sign out and back in after policy refresh.
+- SSH fails: check service, firewall and IP connectivity; do not disable security controls globally.
+- Recovery: export GPO backup with Backup-GPO -All -Path <existing backup directory>; use a system-state backup for a real DC. For this disposable lab, rebuild from documented steps or reset all VMs consistently to their pre-domain checkpoints, not a lone running DC.
+Evidence to publish
+Add sanitized screenshots of AD Users and Computers, DNS Manager, GPO settings, successful domain sign-in, gpresult /r, and Linux SSH. Upload sanitized CSV results under evidence/. Never publish passwords, employer data or real account details. Update status only after running tests.
