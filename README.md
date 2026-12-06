@@ -17,13 +17,13 @@ Windows 10/11 • PowerShell • Command Prompt • Event Viewer • Active Dire
 |---|---|
 | [Windows diagnostics](scripts/Get-EndpointHealth.ps1) | Read-only endpoint inventory and recent system errors |
 | [Network diagnostics](scripts/Test-NetworkHealth.ps1) | DNS and TCP connectivity checks |
-| [Enterprise troubleshooting](projects/endpoint-troubleshooting.md) | Structured case-study examples based on support experience |
-| [Infrastructure lab](projects/home-lab.md) | Planned Active Directory and networking lab |
-| [IT project delivery](projects/project-delivery.md) | Sample endpoint rollout and handoff plan |
+| [Enterprise troubleshooting](endpoint-troubleshooting.md) | Structured case-study examples based on support experience |
+| [Infrastructure lab](home-lab.md) | Planned Active Directory and networking lab |
+| [IT project delivery](project-delivery.md) | Sample endpoint rollout and handoff plan |
 
 These are independently prepared portfolio examples, not employer-owned documentation. Scripts are illustrative and should be tested in a lab before use. Planned work is identified as such.
 
 ## Cybersecurity learning
-[Third-party study references and planned labs](projects/cybersecurity-learning.md)
+[Microsoft Learn security, compliance and identity fundamentals](https://learn.microsoft.com/en-us/training/paths/describe-concepts-of-security-compliance-identity/)
 
 [LinkedIn](https://www.linkedin.com/in/ludmila-gomes-998a47304/)
